@@ -1,0 +1,358 @@
+/* המסך הוא מגרש: הצד הימני של ישראל, הצד השמאלי של היריב, ובאמצע הבמה.
+   צורות: קשתות שלוש ופסי מגרש. פינות ישרות או חצאי עיגול מלאים, בלי כרטיסים מעוגלים. */
+
+@property --rival { syntax: '<color>'; inherits: true; initial-value: #008547; }
+@property --rival-ink { syntax: '<color>'; inherits: true; initial-value: #FFFFFF; }
+@property --hole { syntax: '<percentage>'; inherits: false; initial-value: 0%; }
+
+:root {
+    --white: #FFFFFF;
+    --blue: #0B3BC2;
+    --blue-soft: #E6ECFB;
+    --ink: #1B1440;
+    --steel: #18224F;
+    --quiet: #56618A;
+    --ball: #FF6A13;
+    --rival: #008547;
+    --rival-ink: #FFFFFF;
+    --rival-edge: #FFFFFF;
+    --side: clamp(18.5rem, 27vw, 29.375rem);
+    --arc: clamp(3rem, 5.6vw, 6.25rem);
+    --shirt: 4rem;
+    --swing: cubic-bezier(.2, .9, .25, 1);
+    --display: Karantina, 'Arial Narrow', sans-serif;
+    transition: --rival .55s ease, --rival-ink .3s ease .15s;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+/* היחידה גדלה עם המסך, כדי שגם על מסך גדול הטקסט לא יתגמד. אף פעם לא קטנה מברירת המחדל של הדפדפן */
+html { font-size: clamp(100%, min(1.11vw, 1.86vh), 190%); }
+html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+body { font: 500 1.0625rem/1.35 Assistant, Arial, sans-serif; color: var(--ink); background: #BFE3F7; -webkit-tap-highlight-color: transparent; }
+button, input { font: inherit; color: inherit; }
+button { border: 0; background: none; cursor: pointer; touch-action: manipulation; }
+ul { list-style: none; }
+svg { display: block; }
+.hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; box-shadow: 0 0 0 3px var(--white); }
+h2:focus-visible { outline: none; box-shadow: none; }
+
+#stage { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; }
+#stage, .hud { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+/* השטח שהממשק משאיר פנוי. המצלמה ממסגרת את השחקנים לתוכו */
+.room { position: absolute; visibility: hidden; pointer-events: none; }
+
+/* ---------- כפתורים ---------- */
+.go {
+    display: flex; align-items: center; justify-content: center; gap: 0.875rem;
+    min-height: 4.5rem; padding: 4px 1.875rem 0; border-radius: 2.5rem;
+    background: var(--ball); color: var(--ink); font: 700 2.625rem/1 var(--display); letter-spacing: .01em; white-space: nowrap;
+    transition: background-color .15s, transform .15s;
+}
+.go:hover { background: #FF8136; }
+.go:active { transform: scale(.97); }
+.go-ball { width: 2.375rem; height: 2.375rem; margin-top: -4px; transition: transform .6s var(--swing); }
+.go:hover .go-ball { transform: rotate(-200deg); }
+.plain { min-height: 3rem; padding: 6px 1.125rem; font-weight: 700; font-size: 1.125rem; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
+.plain:hover { text-decoration-thickness: 4px; }
+
+/* ---------- לובי ---------- */
+/* מסך שיוצא נשאר גלוי עד סוף האנימציה אבל לא תופס לחיצות, ומסך שנכנס גלוי מיד (אחרת אי אפשר לתת לו פוקוס) */
+.lobby, .hud, .result { position: fixed; inset: 0; visibility: hidden; pointer-events: none; transition: visibility 0s .6s; }
+[data-screen=lobby] .lobby, [data-screen=match] .hud, [data-screen=result] .result { visibility: visible; transition-delay: 0s; }
+[data-screen=lobby] .lobby, [data-screen=result] .result { pointer-events: auto; }
+.lobby .room { top: clamp(7rem, 17vh, 11rem); right: calc(var(--side) + 1.375rem); bottom: 3%; left: calc(var(--side) + 1.375rem); }
+
+.side { position: absolute; inset-block: 0; z-index: 2; width: var(--side); transition: transform .6s var(--swing); }
+.side::before, .side::after { content: ''; position: absolute; pointer-events: none; }
+.side::after { inset: -8% -3.75rem; border: 5px solid var(--white); }
+.side-home { right: 0; }
+.side-home::before { inset: -6% -2.5rem -6% 0; background: var(--white); border-radius: var(--arc) 0 0 var(--arc) / 50% 0 0 50%; }
+.side-home::after { left: -1.0625rem; border-radius: calc(var(--arc) + 0.875rem) 0 0 calc(var(--arc) + 0.875rem) / 50% 0 0 50%; }
+.side-away { left: 0; }
+.side-away::before { inset: -6% 0 -6% -2.5rem; background: var(--rival); border-radius: 0 var(--arc) var(--arc) 0 / 0 50% 50% 0; }
+.side-away::after { right: -1.0625rem; border-radius: 0 calc(var(--arc) + 0.875rem) calc(var(--arc) + 0.875rem) 0 / 0 50% 50% 0; }
+body:not([data-screen=lobby]) .side-home { transform: translateX(calc(100% + 2.5rem)); }
+body:not([data-screen=lobby]) .side-away { transform: translateX(calc(-100% - 2.5rem)); }
+
+.side-in { position: relative; z-index: 1; display: flex; flex-direction: column; justify-content: safe center; height: 100%; overflow: hidden auto; scrollbar-width: none; }
+.side-home .side-in { padding: 1.5rem clamp(1.25rem, 2.2vw, 2.25rem) 1.25rem calc(var(--arc) * .52); }
+.side-away .side-in { padding: 1.5rem calc(var(--arc) * .8) 1.5rem clamp(1.25rem, 2.2vw, 2.25rem); color: var(--rival-ink); }
+
+.logo { width: clamp(9.375rem, 13.4vw, 14.125rem); color: var(--blue); }
+.logo .brand-ball { transform-box: fill-box; transform-origin: center; animation: roll 7s var(--swing) 1.5s infinite; }
+@keyframes roll { 0%, 78% { rotate: 0deg; } 100% { rotate: 360deg; } }
+
+.me { display: grid; grid-template-columns: auto 1fr; gap: 0 2rem; margin-top: clamp(0.75rem, 2.4vh, 1.625rem); color: var(--blue); }
+.me dt { font-weight: 700; font-size: 1rem; color: var(--quiet); }
+.me dd { font: 700 clamp(3.5rem, 7.6vh, 4.75rem)/.86 var(--display); }
+.next { display: flex; align-items: center; gap: 0.75rem; margin-top: 8px; font: 600 1rem/1.3 Assistant, sans-serif; }
+.balls { display: flex; gap: 5px; }
+.balls i { width: 1.25rem; height: 1.25rem; border-radius: 50%; border: 2.5px solid var(--blue); }
+.balls i.on { border-color: var(--ball); background: var(--ball); }
+
+.shop-title { margin-top: clamp(0.75rem, 2.6vh, 1.75rem); font: 700 2.125rem/1 var(--display); color: var(--blue); }
+.item { display: grid; grid-template-columns: 1.75rem 1fr auto; align-items: center; gap: 0 0.75rem; padding: clamp(6px, 1.05vh, 0.6875rem) 0; border-top: 2px solid var(--blue-soft); }
+.shop .item:first-child { border-top: 4px solid var(--blue); }
+.item svg { width: 1.75rem; height: 1.75rem; fill: none; stroke: var(--blue); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.item b { display: block; font-weight: 800; line-height: 1.2; }
+.item span { display: block; font-size: 0.9375rem; line-height: 1.25; color: var(--quiet); }
+.pips { display: flex; gap: 3px; margin-top: 5px; }
+.pips i { flex: 1; max-width: 1.0625rem; height: 6px; background: #C9D4F3; }
+.pips i.on { background: var(--blue); }
+.buy {
+    display: flex; align-items: center; justify-content: center; gap: 7px; min-width: 5.25rem; min-height: 2.875rem; padding: 3px 0.8125rem 0; border-radius: 1.4375rem;
+    background: var(--blue); color: var(--white); font: 700 1.6875rem/1 var(--display); transition: background-color .15s, transform .15s;
+}
+.buy::before { content: ''; width: 0.8125rem; height: 0.8125rem; margin-top: -3px; border-radius: 50%; border: 3px solid currentColor; }
+.buy:hover { background: #0A2F9B; }
+.buy:active { transform: scale(.94); }
+.buy:disabled { background: none; color: var(--quiet); cursor: default; }
+.buy.full { font: 700 1rem/1 Assistant, sans-serif; color: var(--blue); }
+.buy.full::before { display: none; }
+.item.bought { animation: bought .5s var(--swing); }
+@keyframes bought { 30% { background: var(--blue-soft); transform: translateX(-6px); } }
+
+.rival-flag .flag { display: block; width: auto; height: clamp(3.5rem, 9vh, 5.25rem); border: 4px solid var(--white); }
+.rival-name { flex: none; margin-top: 0.875rem; font: 700 var(--fit, 7.5rem)/.86 var(--display); white-space: nowrap; }
+.rival-when { margin-top: 0.75rem; font-weight: 700; font-size: 1.25rem; }
+.rival-facts { display: flex; gap: clamp(1.125rem, 2vw, 2.125rem); margin: clamp(1rem, 3.4vh, 2.25rem) 0; padding-top: clamp(0.75rem, 2vh, 1.25rem); border-top: 4px solid currentColor; }
+.rival-facts > div { display: flex; flex-direction: column-reverse; }
+.rival-facts dt { font-weight: 700; font-size: 1.125rem; }
+.rival-facts dd { font: 700 clamp(3.75rem, 9vh, 5.375rem)/.86 var(--display); }
+.side-away .go { flex: none; align-self: stretch; margin: 0 3px 3px; }
+
+/* חבל הכביסה */
+.line { position: absolute; top: 0; left: calc(var(--side) - var(--arc) * .5); right: calc(var(--side) - var(--arc) * .5); z-index: 1; transition: transform .6s var(--swing); }
+body:not([data-screen=lobby]) .line { transform: translateY(-130%); }
+.rope { outline: none; overflow: auto hidden; scrollbar-width: none; overscroll-behavior-x: contain; }
+.rope-in { position: relative; display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); min-width: calc(var(--shirt) * 9 + var(--arc) * 1.2); padding: 0 calc(var(--arc) * .6) 2.875rem; }
+.rope-line { position: absolute; top: 0; left: 0; width: 100%; height: 3.75rem; overflow: visible; }
+.rope-line path { fill: none; stroke: var(--white); stroke-width: 4; vector-effect: non-scaling-stroke; }
+.shirt { position: relative; display: block; max-width: 7.25rem; width: 100%; justify-self: center; padding: 0 3px; margin-top: var(--drop); cursor: pointer; transform-origin: 50% 0; animation: sway 3.4s ease-in-out var(--late) infinite alternate; }
+@keyframes sway { from { rotate: -2.4deg; } to { rotate: 2.4deg; } }
+.shirt input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.shirt svg { width: 100%; height: auto; overflow: visible; transform-origin: 50% 0; transition: transform .35s var(--swing); filter: drop-shadow(0 4px 0 rgb(27 20 64 / .22)); }
+.shirt text { font-family: var(--display); font-weight: 700; text-anchor: middle; }
+.shirt:hover svg { transform: scale(1.07); }
+.shirt:has(:checked) svg { transform: scale(1.2); }
+.shirt:has(:checked) { z-index: 1; }
+.shirt:has(:focus-visible) svg { outline: 4px solid var(--ink); outline-offset: 4px; }
+.shirt input:focus-visible { outline: none; box-shadow: none; }
+
+/* ---------- משחק ---------- */
+.hud button { pointer-events: auto; }
+.board { position: absolute; top: calc(1.125rem + env(safe-area-inset-top)); left: 50%; display: grid; grid-template-columns: 1fr 1fr; width: min(36.25rem, calc(100vw - 2rem)); height: 4.25rem; translate: -50% 0; transition: transform .6s var(--swing) .1s; }
+body:not([data-screen=match]) .board { transform: translateY(-160%); }
+.board-half { position: relative; display: flex; align-items: center; gap: 0.75rem; overflow: hidden; padding: 0 1rem; }
+.board-half::before { content: ''; position: absolute; top: 50%; width: 7.375rem; height: 7.375rem; border: 3px solid currentColor; border-radius: 50%; opacity: .2; translate: 0 -50%; }
+.board-half b { font: 700 3.875rem/1 var(--display); margin-top: 6px; }
+.board-home { background: var(--white); color: var(--blue); padding-left: 3.875rem; }
+.board-home::before { right: -3.875rem; }
+.board-home b { margin-right: auto; }
+.board-away { flex-direction: row-reverse; background: var(--rival); color: var(--rival-ink); padding-right: 3.875rem; }
+.board-away::before { left: -3.875rem; }
+.board-away b { margin-left: auto; }
+.board-half b.up { animation: up .5s var(--swing); }
+@keyframes up { 25% { transform: scale(1.5); } }
+.board-name { font-weight: 800; font-size: 1.1875rem; }
+.board-flag .flag { display: block; width: auto; height: 1.625rem; }
+.board-away .flag, .board-home .flag { outline: 2px solid rgb(27 20 64 / .16); outline-offset: -1px; }
+.board-clock { position: absolute; top: 50%; left: 50%; display: grid; place-items: center; width: 6rem; height: 6rem; padding-top: 5px; border: 5px solid var(--white); border-radius: 50%; background: var(--steel); color: var(--white); z-index: 1; font: 700 2.5625rem/1 var(--display); translate: -50% -50%; }
+.board-clock.late { background: var(--ball); color: var(--ink); animation: beat 1s infinite; }
+@keyframes beat { 0% { scale: 1.1; } 40% { scale: 1; } }
+
+.pause-button { position: absolute; top: calc(1.5rem + env(safe-area-inset-top)); left: calc(1.5rem + env(safe-area-inset-left)); display: grid; place-items: center; width: 3.5rem; height: 3.5rem; border-radius: 50%; background: var(--white); }
+.pause-button svg { width: 1.875rem; fill: none; stroke: var(--ink); stroke-width: 4.5; stroke-linecap: round; }
+.pause-button:hover { background: var(--blue-soft); }
+
+/* מד הכוח: קשת שלוש שהכדור מטפס עליה */
+.meter { position: absolute; top: 0; left: 0; width: 96px; height: 200px; margin: -100px 0 0; opacity: 0; transform-origin: 0 50%; }
+.meter.on { opacity: 1; }
+.meter svg { width: 100%; overflow: visible; }
+.meter path { fill: none; }
+.meter-track { stroke: var(--steel); stroke-width: 22; stroke-linecap: round; opacity: .88; }
+.meter-zone { stroke: var(--white); stroke-width: 14; }
+.meter.hot .meter-zone { stroke: #FFD21F; stroke-width: 22; }
+.meter-far { display: none; position: absolute; top: -34px; left: 6px; font: 700 34px/1 var(--display); color: var(--white); -webkit-text-stroke: .14em var(--ink); paint-order: stroke fill; }
+.meter.far .meter-far { display: block; }
+.meter.far .meter-track { stroke: #C22A1E; }
+.meter.flip .meter-far { transform: scaleX(-1); }
+.meter circle { fill: var(--ball); stroke: var(--ink); stroke-width: 3; }
+.meter g path { stroke: var(--ink); stroke-width: 2.5; }
+
+.note, .call { position: absolute; font-family: var(--display); font-weight: 700; white-space: nowrap; color: var(--white); -webkit-text-stroke: .14em var(--ink); paint-order: stroke fill; opacity: 0; }
+.note { top: 0; left: 0; font-size: 2.75rem; line-height: 1; }
+.call { top: 21%; left: 0; right: 0; text-align: center; font-size: clamp(5.75rem, 17vw, 15.625rem); line-height: .8; }
+.call.small { font-size: clamp(3.5rem, 7.6vw, 7rem); }
+.call.away { color: var(--rival); -webkit-text-stroke-color: var(--rival-edge); }
+.call.versus { top: 34%; }
+
+.keys { position: absolute; bottom: calc(1.5rem + env(safe-area-inset-bottom)); left: 50%; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 1.625rem; width: max-content; max-width: calc(100vw - 2rem); padding: 0.625rem 1.375rem; background: var(--steel); color: var(--white); font-weight: 700; translate: -50% 0; transition: opacity .5s; }
+.keys.off { opacity: 0; }
+.keys kbd { display: inline-grid; place-items: center; min-width: 1.875rem; height: 1.875rem; margin-inline-end: 4px; padding: 0 8px; background: var(--white); color: var(--ink); font: 800 0.9375rem/1 Assistant, sans-serif; }
+
+.touch { display: none; }
+.uses-touch .touch { display: block; }
+.uses-touch .by-keys, .keys.moved .moving, .keys.has .if-not, .keys:not(.has) .if-ball { display: none; }
+.uses-touch .keys { top: calc(7.375rem + env(safe-area-inset-top)); bottom: auto; padding: 8px 1.125rem; }
+.stick { position: absolute; bottom: calc(34px + env(safe-area-inset-bottom)); left: calc(30px + env(safe-area-inset-left)); width: 132px; height: 132px; border: 4px solid rgb(255 255 255 / .8); border-radius: 50%; background: rgb(24 34 79 / .28); }
+.stick i { position: absolute; top: 50%; left: 50%; width: 58px; height: 58px; margin: -29px; border-radius: 50%; background: var(--white); }
+.touch-act, .touch-run { position: absolute; border-radius: 50%; font: 700 34px/1 var(--display); color: var(--ink); touch-action: none; user-select: none; -webkit-user-select: none; }
+.touch-act { right: calc(24px + env(safe-area-inset-right)); bottom: calc(34px + env(safe-area-inset-bottom)); width: 116px; height: 116px; background: var(--ball); }
+.touch-act.ready { box-shadow: 0 0 0 7px var(--white); }
+.touch-run { right: calc(120px + env(safe-area-inset-right)); bottom: calc(124px + env(safe-area-inset-bottom)); width: 80px; height: 80px; background: var(--white); font-size: 25px; }
+.touch-act:active, .touch-run:active, .touch-run.held { scale: .93; }
+
+/* ---------- הפסקה: עיגול האמצע ---------- */
+.break { position: fixed; inset: 0; width: min(35rem, 94vw, 94dvh); aspect-ratio: 1; margin: auto; border: 7px solid var(--white); border-radius: 50%; background: var(--blue); color: var(--white); overflow: visible; }
+.break::before { content: ''; position: absolute; top: 50%; left: -100vw; right: -100vw; height: 7px; margin-top: -3px; background: linear-gradient(90deg, #fff calc(100vw - 7px), transparent 0 calc(100% - 100vw + 7px), #fff 0); }
+.break::backdrop { background: rgb(24 34 79 / .5); }
+.break-in { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; }
+.break h2 { font: 700 clamp(5.125rem, 21vmin, 8.25rem)/.8 var(--display); }
+.break-score { display: flex; align-items: center; gap: 1.125rem; margin: 0.875rem 0 1.25rem; font: 700 3.625rem/1 var(--display); }
+.break-score i { width: 1.125rem; height: 5px; background: currentColor; }
+.break .go { min-width: 14.75rem; }
+.break .plain { margin-top: 8px; }
+.break :focus-visible { outline-color: var(--white); box-shadow: 0 0 0 3px var(--ink); }
+
+/* ---------- סיום ---------- */
+.result .room { top: 27%; right: 27%; bottom: 11.875rem; left: 27%; }
+.result-half { position: absolute; top: 0; bottom: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; width: clamp(11.875rem, 25vw, 27.5rem); font-weight: 800; font-size: 1.5rem; transition: transform .6s var(--swing); }
+.result-half b { font: 700 clamp(9.375rem, 23vw, 25rem)/.8 var(--display); }
+.result-half::before { content: ''; position: absolute; z-index: -1; }
+.result-home { right: 0; color: var(--blue); }
+.result-home::before { inset: -6% -2.5rem -6% 0; background: var(--white); border-radius: var(--arc) 0 0 var(--arc) / 50% 0 0 50%; }
+.result-away { left: 0; color: var(--rival-ink); }
+.result-away::before { inset: -6% 0 -6% -2.5rem; background: var(--rival); border-radius: 0 var(--arc) var(--arc) 0 / 0 50% 50% 0; }
+body:not([data-screen=result]) .result-home { transform: translateX(110%); }
+body:not([data-screen=result]) .result-away { transform: translateX(-110%); }
+.verdict { position: absolute; top: 5%; left: 25%; right: 25%; text-align: center; }
+.verdict h2 { font: 700 clamp(6rem, 15vw, 14.375rem)/.78 var(--display); color: var(--white); -webkit-text-stroke: .11em var(--ink); paint-order: stroke fill; }
+.verdict p { display: inline-block; margin-top: 1.125rem; padding: 7px 1.5rem 5px; border-radius: 2.5rem; background: var(--steel); color: var(--white); font-weight: 700; font-size: 1.25rem; }
+.verdict p:empty { display: none; }
+.result-foot { position: absolute; bottom: calc(1.625rem + env(safe-area-inset-bottom)); left: 26%; right: 26%; display: flex; flex-direction: column; align-items: center; gap: 1rem; }
+.sums { display: flex; justify-content: center; gap: clamp(1rem, 2.4vw, 2.5rem); padding: 0.625rem clamp(1.5rem, 3vw, 2.875rem) 8px; border-radius: 3.75rem; background: var(--white); }
+.sums > div { display: flex; flex-direction: column-reverse; align-items: center; }
+.sums dt { font-weight: 700; font-size: 1rem; color: var(--quiet); }
+.sums dd { font: 700 3.125rem/.9 var(--display); color: var(--blue); direction: ltr; }
+.result-actions { display: flex; align-items: center; gap: 0.75rem; }
+.result .plain { min-height: 4.5rem; padding-inline: 1.625rem; border-radius: 2.5rem; background: var(--white); text-decoration: none; font: 700 2.125rem/1 var(--display); }
+.result .plain:hover { background: var(--blue-soft); }
+
+/* ---------- מסך טעינה ---------- */
+.curtain { position: fixed; inset: 0; z-index: 10; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.625rem; background: var(--blue); color: var(--white); font-weight: 700; font-size: 1.25rem; text-align: center; }
+.curtain-logo { width: min(26.25rem, 70vw); }
+.curtain .brand-ball { transform-box: fill-box; transform-origin: center; animation: spin 1.1s linear infinite; }
+@keyframes spin { to { rotate: 360deg; } }
+.curtain p { max-width: 34ch; padding: 0 1.25rem; text-wrap: balance; }
+.curtain.open { --hole: 150%; pointer-events: none; visibility: hidden; -webkit-mask: radial-gradient(circle at 50% 60%, transparent var(--hole), #000 calc(var(--hole) + .2%)); mask: radial-gradient(circle at 50% 60%, transparent var(--hole), #000 calc(var(--hole) + .2%)); transition: --hole .9s cubic-bezier(.6, 0, .3, 1), visibility 0s .9s; }
+.curtain.stuck .brand-ball { animation: none; }
+
+/* ---------- חלון גבוה: טלפון וטאבלט לאורך. גוללים, והכפתור למגרש תמיד בהישג יד ---------- */
+@media (max-aspect-ratio: 1/1) {
+    :root { --arc: 2.5rem; --shirt: 5.25rem; }
+    .lobby { display: flex; flex-direction: column; overflow: hidden auto; scrollbar-width: none; overscroll-behavior: contain; }
+    .line { position: relative; right: auto; left: auto; flex: none; }
+    .lobby .room { position: relative; inset: auto; flex: none; height: clamp(12.5rem, 38dvh, 38.75rem); margin: -0.875rem 0.75rem 0; }
+    .side { position: relative; flex: none; width: auto; z-index: auto; }
+    .side-in, .side-away .side-in { height: auto; overflow: visible; }
+    body:not([data-screen=lobby]) .side-home, body:not([data-screen=lobby]) .side-away { transform: translateY(100dvh); }
+
+    .side-away::before { inset: 0 -12% -3.75rem; border-radius: 50% 50% 0 0 / 2.75rem 2.75rem 0 0; }
+    .side-away::after { inset: -0.9375rem -14% -3.75rem; border-radius: 50% 50% 0 0 / 3.125rem 3.125rem 0 0; }
+    .side-away .side-in { z-index: auto; display: grid; grid-template: 'name name facts' auto 'flag when facts' auto / auto 1fr auto; align-items: center; gap: 6px 0.625rem; max-width: 45rem; margin: 0 auto; padding: 2.125rem 1.25rem 1.375rem; }
+    .rival-name { grid-area: name; margin: 0; font-size: min(var(--fit, 58px), clamp(3.625rem, 18.5vw, 7.5rem)); }
+    .rival-flag { grid-area: flag; }
+    .rival-flag .flag { height: 1.5rem; border-width: 2px; }
+    .rival-when { grid-area: when; margin: 0; font-size: 1.0625rem; }
+    .rival-facts { grid-area: facts; gap: clamp(0.875rem, 4vw, 2.5rem); margin: 0; padding: 0; border: 0; }
+    .rival-facts dt { font-size: 0.9375rem; }
+    .rival-facts dd { font-size: clamp(2.875rem, 14vw, 5.625rem); }
+    .side-away .go { position: fixed; right: 0; bottom: 0; left: 0; z-index: 5; min-height: calc(5.25rem + env(safe-area-inset-bottom)); margin: 0; padding-bottom: env(safe-area-inset-bottom); border-radius: 50% 50% 0 0 / 1.25rem 1.25rem 0 0; box-shadow: 0 -5px 0 var(--white); transition: opacity .2s .5s, background-color .15s; }
+    .side-away .go:active { transform: none; background: #E85A08; }
+    body:not([data-screen=lobby]) .side-away .go { opacity: 0; transition: none; }
+
+    .side-home { z-index: 2; flex: 1 0 auto; }
+    .side-home::before { inset: 0 -12% 0; border-radius: 50% 50% 0 0 / 2.75rem 2.75rem 0 0; }
+    .side-home::after { display: none; }
+    .side-home .side-in { display: grid; grid-template-columns: auto 1fr; gap: 0 1.625rem; max-width: 45rem; margin: 0 auto; padding: 1.75rem 1.25rem calc(7.5rem + env(safe-area-inset-bottom)); }
+    .logo { width: clamp(7.375rem, 33vw, 13.75rem); }
+    .me { justify-self: end; margin: 0; gap: 0 1.375rem; }
+    .me dd { font-size: clamp(2.875rem, 13vw, 4.75rem); }
+    .next { grid-column: 1 / -1; }
+    .shop-title { grid-column: 1 / -1; margin-top: 1.5rem; }
+    .shop { grid-column: 1 / -1; }
+    .item { padding: 0.6875rem 0; }
+
+    .board { width: min(36.25rem, calc(100vw - 1.75rem)); }
+    .pause-button { top: calc(6.625rem + env(safe-area-inset-top)); left: 0.875rem; }
+    .call { top: 26%; font-size: clamp(5.75rem, 27vw, 14.375rem); }
+    .call.small { font-size: clamp(3.125rem, 14vw, 7rem); }
+    .keys { flex-direction: column; align-items: center; }
+    .uses-touch .keys { right: 0.875rem; left: auto; max-width: calc(100vw - 6.125rem); translate: none; }
+
+    .result-half { bottom: auto; width: 50%; height: 27%; padding-bottom: 0.875rem; font-size: 1.1875rem; }
+    .result-half b { font-size: clamp(7.5rem, 21dvh, 18.75rem); }
+    .result-home::before { inset: -2.5rem 0 0 -1px; border-radius: 0 0 100% 0 / 0 0 2.75rem 0; }
+    .result-away::before { inset: -2.5rem 0 0; border-radius: 0 0 0 100% / 0 0 0 2.75rem; }
+    body:not([data-screen=result]) .result-home, body:not([data-screen=result]) .result-away { transform: translateY(-120%); }
+    .verdict { top: 28.5%; right: 0.75rem; left: 0.75rem; }
+    .verdict h2 { font-size: clamp(5.75rem, 27vw, 13.125rem); }
+    .verdict p { margin-top: 0.625rem; font-size: 1.0625rem; text-wrap: balance; border-radius: 0; }
+    .result .room { top: 46%; right: 8%; bottom: 12.5rem; left: 8%; }
+    .result-foot { right: 0.875rem; left: 0.875rem; }
+}
+@media (max-width: 480px) {
+    .board-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .board-home { padding-left: 3.625rem; }
+    .board-away { padding-right: 3.625rem; }
+    .result-actions { width: 100%; }
+    .result-actions > * { flex: 1; padding-inline: 0.625rem; }
+    .result-actions .go { font-size: 2.125rem; }
+    .result .plain { font-size: 1.75rem; }
+}
+
+/* ---------- חלון נמוך: טלפון לרוחב ---------- */
+@media (min-aspect-ratio: 1/1) and (max-height: 580px) {
+    :root { --side: clamp(14rem, 30vw, 25rem); --arc: 2.625rem; --shirt: 3.75rem; }
+    .side-home .side-in, .side-away .side-in { padding-block: 0.75rem; }
+    .logo, .rival-flag, .item span, .balls { display: none; }
+    .me { gap: 0 1.5rem; margin: 0; }
+    .me dd { font-size: 2.875rem; }
+    .next { margin-top: 4px; }
+    .shop-title { margin-top: 8px; font-size: 1.625rem; }
+    .item { grid-template-columns: 1.5rem 1fr auto; gap: 0 8px; padding: 3px 0; }
+    .item b { white-space: nowrap; }
+    .buy { min-width: 4.625rem; padding-inline: 9px; }
+    .rival-name { font-size: min(var(--fit, 5.625rem), 6.25rem); margin: 0; }
+    .rival-when { margin-top: 6px; font-size: 1.0625rem; }
+    .rival-facts { margin: 0.75rem 0 0.875rem; padding-top: 0.625rem; }
+    .rival-facts dt { font-size: 0.9375rem; }
+    .rival-facts dd { font-size: 3.375rem; }
+    .go { min-height: 3.75rem; gap: 9px; padding-inline: 0.875rem; font-size: 2.125rem; }
+    .go-ball { width: 1.75rem; height: 1.75rem; }
+    .lobby .room { top: 5.75rem; }
+    .board { top: calc(0.625rem + env(safe-area-inset-top)); width: min(32.5rem, calc(100vw - 11.875rem)); height: 3.5rem; }
+    .board-half b { font-size: 3.125rem; }
+    .board-clock { width: 4.875rem; height: 4.875rem; font-size: 2.125rem; border-width: 4px; }
+    .pause-button { top: calc(0.75rem + env(safe-area-inset-top)); left: calc(1rem + env(safe-area-inset-left)); }
+    .uses-touch .keys { top: calc(5rem + env(safe-area-inset-top)); padding: 5px 1rem; }
+    .call { font-size: 24vh; }
+    .call.small { font-size: 15vh; }
+    .break h2 { font-size: 4.5rem; }
+    .break-score { margin: 6px 0 0.625rem; font-size: 2.75rem; }
+    .break .plain { min-height: 2.75rem; margin-top: 2px; }
+    .verdict { top: 3%; }
+    .verdict h2 { font-size: 23vh; }
+    .verdict p { margin-top: 8px; font-size: 1rem; }
+    .result .room { top: 21%; bottom: 7rem; }
+    .result-foot { bottom: 0.75rem; gap: 8px; }
+    .sums dd { font-size: 2.125rem; }
+    .sums dt { font-size: 0.875rem; }
+    .result .plain { min-height: 3.75rem; font-size: 1.75rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, ::before, ::after { animation: none !important; transition-duration: .01ms !important; transition-delay: 0s !important; }
+}
