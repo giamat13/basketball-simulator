@@ -1,58 +1,30 @@
-# 🏀 כדורסל - אקשן מהיר (Fast-Action Basketball)
+# 🏀 Fast-Action Basketball
 
-משחק דפדפן ממכר ומלא אקשן המשלב אסטרטגיה, תזמון וניהול שדרוגים. בחר את הנבחרת שלך, התמודד מול מעצמות כדורסל מרחבי העולם ושדרג את היכולות שלך כדי להפוך לאלוף!
+One-on-one 3D basketball in the browser, on a Tel Aviv rooftop. Pick a rival, beat basketball powers from around the world and upgrade your player.
 
-![שפה](https://img.shields.io/badge/Language-Hebrew-orange)
-![טכנולוגיה](https://img.shields.io/badge/Tech-HTML5%20Canvas-green)
+- **Play:** https://basketball.giamat13.com
+- **Classic 2D version:** https://old.basketball.giamat13.com
 
----
+## Features
+- 9 rivals with their own difficulty, uniforms, court mural and time of day
+- Upgrades bought with winnings: speed, shot power, accuracy, stamina, steal
+- Shot timing meter, dunks, rebounds, steals and buzzer beaters
+- Keyboard and mouse, or touch controls
 
-🎮 **Play:** https://basketball.giamat13.com
-
-## ✨ תכונות עיקריות
-
-* **🏆 מערכת טורנירים:** התמודדות מול 9 מדינות שונות ברמות קושי משתנות, מארה"ב ועד איטליה.
-* **💰 חנות שדרוגים (Upgrades):** צבירת כסף מניצחונות והשקעה בשיפור המהירות, כוח הזריקה, הדיוק, הסטמינה וההגנה.
-* **🎮 מכניקת משחק מתקדמת:**
-    * מד כוח לזריקות מדויקות.
-    * מערכת חטיפות (Steals) אקטיבית.
-    * חישוב נקודות לפי מרחק (2 או 3 נקודות).
-    * אינטליגנציה מלאכותית ליריב שמתאימה את עצמה לרמת הקושי.
-* **📱 עיצוב רספונסיבי:** התאמה מלאה למסכים בגדלים שונים.
-
----
-
-## 🕹️ איך משחקים?
-
-### מקשים ובקרות:
-* **תנועה:** מקשי `WASD` או **חצים**.
-* **ריצה מהירה (Sprint):** מקש `SHIFT` שמאלי.
-* **כיוון:** הזזת ה**עכבר** על גבי המגרש.
-* **זריקה לסל:** לחיצה ממושכת על ה**לחצן השמאלי בעכבר** (לטעינת כוח) ושחרורו.
-* **חטיפת כדור:** מקש **רווח (Space)** כאשר נמצאים בקרבת היריב.
-
-### חוקי המשחק:
-1. בחר יריב מתפריט הפתיחה.
-2. לרשותך 4 דקות להשיג כמה שיותר נקודות.
-3. ניצחון מזכה בפרס כספי בהתאם לרמת הקושי של היריב.
-4. כל 3 ניצחונות תעלה רמה (Level UP).
-
----
-
-## 📈 שדרוגים זמינים
-| שדרוג | תיאור |
+## Controls
+| Action | Input |
 | :--- | :--- |
-| **⚡ מהירות** | מאפשר תנועה מהירה יותר על המגרש |
-| **🎯 כוח זריקה** | מגדיל את טווח הזריקה המקסימלי |
-| **🎪 דיוק** | משפר את סיכויי הקליעה לסל |
-| **💪 סטמינה** | מאפשר ריצה מהירה לאורך זמן רב יותר |
-| **🛡️ חטיפה** | מעלה את סיכויי ההצלחה בחטיפת כדור מהיריב |
+| Move | `WASD` or arrows |
+| Sprint | `Shift` |
+| Shoot / dunk | Hold `Space` or the mouse button, release when the meter reaches white |
+| Steal | Same key, when the rival's ring is orange |
+| Pause | `Esc` or `P` |
 
----
+## Rules
+Matches last 4 minutes. Wins earn coins by rival difficulty (draws earn none), and every 3 wins is a level up.
 
-## 🤝 קרדיטים
-המשחק נוצר ופותח על ידי **giamat13** בשיתוף עם **Claude AI**.
+## Development
+No build step: the game is in `public/`, the classic version in `old/public/`. Pushing to `main` deploys the game. Deploy the classic version with `npx wrangler deploy -c old/wrangler.jsonc`.
 
----
-
-**פותח בהנאה עבור חובבי כדורסל ומשחקי ארקייד!** 🏀
+## Credits
+Created by **giamat13** with **Claude AI**.
