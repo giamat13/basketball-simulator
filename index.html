@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="he" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>🏀 כדורסל - אקשן מהיר</title>
+    <title>🏀 Fast-Action Basketball</title>
     <style>
         * {
             margin: 0;
@@ -256,7 +256,7 @@
         }
 
         .upgrade-info {
-            text-align: right;
+            text-align: left;
         }
 
         .upgrade-name {
@@ -376,19 +376,19 @@
         <div class="top-hud">
             <div class="score-display">
                 <div class="team-score">
-                    <div class="team-name" id="playerTeam">🇮🇱 ישראל</div>
+                    <div class="team-name" id="playerTeam">🇮🇱 Israel</div>
                     <div class="score" id="playerScore">0</div>
                 </div>
                 <div class="timer" id="timer">4:00</div>
                 <div class="team-score">
-                    <div class="team-name" id="opponentTeam">יריב</div>
+                    <div class="team-name" id="opponentTeam">Opponent</div>
                     <div class="score" id="opponentScore">0</div>
                 </div>
             </div>
             <div class="stats">
                 <div class="stat-item">💰 <span id="money">1000</span></div>
                 <div class="stat-item">🏆 <span id="wins">0</span></div>
-                <div class="stat-item">⭐ רמה <span id="level">1</span></div>
+                <div class="stat-item">⭐ Level <span id="level">1</span></div>
             </div>
         </div>
 
@@ -397,23 +397,23 @@
         <div class="controls-help">
             <div class="control-item">
                 <span class="key">WASD</span>
-                <span>תנועה</span>
+                <span>Move</span>
             </div>
             <div class="control-item">
-                <span class="key">עכבר</span>
-                <span>כיוון</span>
+                <span class="key">Mouse</span>
+                <span>Aim</span>
             </div>
             <div class="control-item">
-                <span class="key">לחץ + החזק</span>
-                <span>זריקה</span>
+                <span class="key">Click + Hold</span>
+                <span>Shoot</span>
             </div>
             <div class="control-item">
                 <span class="key">SHIFT</span>
-                <span>ריצה מהירה</span>
+                <span>Sprint</span>
             </div>
             <div class="control-item">
                 <span class="key">SPACE</span>
-                <span>חטיפה</span>
+                <span>Steal</span>
             </div>
         </div>
 
@@ -428,17 +428,17 @@
 
     <div class="menu-overlay" id="menuOverlay">
         <div class="menu-content">
-            <h1>🏀 כדורסל - אקשן מהיר 🏀</h1>
+            <h1>🏀 Fast-Action Basketball 🏀</h1>
             
-            <h2>בחר יריב</h2>
+            <h2>Choose an Opponent</h2>
             <div class="country-grid" id="countryGrid"></div>
 
             <div class="upgrades-panel">
-                <h2>שדרוגים</h2>
+                <h2>Upgrades</h2>
                 <div id="upgradesList"></div>
             </div>
 
-            <button onclick="startGame()" id="startBtn">התחל משחק! 🎮</button>
+            <button onclick="startGame()" id="startBtn">Start Game! 🎮</button>
         </div>
     </div>
 
@@ -470,24 +470,24 @@
 
         // Countries - balanced difficulty
         const countries = [
-            { name: '🇺🇸 ארה"ב', difficulty: 95, reward: 1000 },
-            { name: '🇪🇸 ספרד', difficulty: 88, reward: 850 },
-            { name: '🇫🇷 צרפת', difficulty: 85, reward: 820 },
-            { name: '🇦🇺 אוסטרליה', difficulty: 83, reward: 800 },
-            { name: '🇩🇪 גרמניה', difficulty: 80, reward: 750 },
-            { name: '🇦🇷 ארגנטינה', difficulty: 82, reward: 780 },
-            { name: '🇷🇸 סרביה', difficulty: 84, reward: 800 },
-            { name: '🇬🇷 יוון', difficulty: 78, reward: 720 },
-            { name: '🇮🇹 איטליה', difficulty: 75, reward: 680 }
+            { name: '🇺🇸 USA', difficulty: 95, reward: 1000 },
+            { name: '🇪🇸 Spain', difficulty: 88, reward: 850 },
+            { name: '🇫🇷 France', difficulty: 85, reward: 820 },
+            { name: '🇦🇺 Australia', difficulty: 83, reward: 800 },
+            { name: '🇩🇪 Germany', difficulty: 80, reward: 750 },
+            { name: '🇦🇷 Argentina', difficulty: 82, reward: 780 },
+            { name: '🇷🇸 Serbia', difficulty: 84, reward: 800 },
+            { name: '🇬🇷 Greece', difficulty: 78, reward: 720 },
+            { name: '🇮🇹 Italy', difficulty: 75, reward: 680 }
         ];
 
         // Upgrades
         const upgrades = [
-            { id: 'speed', name: '⚡ מהירות', cost: 500, max: 10 },
-            { id: 'shooting', name: '🎯 כוח זריקה', cost: 600, max: 10 },
-            { id: 'accuracy', name: '🎪 דיוק', cost: 550, max: 10 },
-            { id: 'stamina', name: '💪 סטמינה', cost: 700, max: 10 },
-            { id: 'defense', name: '🛡️ חטיפה', cost: 650, max: 10 }
+            { id: 'speed', name: '⚡ Speed', cost: 500, max: 10 },
+            { id: 'shooting', name: '🎯 Shot Power', cost: 600, max: 10 },
+            { id: 'accuracy', name: '🎪 Accuracy', cost: 550, max: 10 },
+            { id: 'stamina', name: '💪 Stamina', cost: 700, max: 10 },
+            { id: 'defense', name: '🛡️ Steal', cost: 650, max: 10 }
         ];
 
         // Player
@@ -631,7 +631,7 @@
                     <div class="upgrade-item">
                         <div class="upgrade-info">
                             <div class="upgrade-name">${u.name}</div>
-                            <div class="upgrade-level">רמה ${level}/${u.max}</div>
+                            <div class="upgrade-level">Level ${level}/${u.max}</div>
                         </div>
                         <button onclick="buyUpgrade('${u.id}')" ${!canBuy ? 'disabled' : ''}>
                             ${level >= u.max ? '✓' : `💰${cost}`}
@@ -656,7 +656,7 @@
 
         function startGame() {
             if (!game.selectedOpponent) {
-                alert('בחר יריב תחילה!');
+                alert('Choose an opponent first!');
                 return;
             }
 
@@ -782,9 +782,9 @@
                     opponent.hasBall = false;
                     player.hasBall = true;
                     ball.owner = 'player';
-                    showNotification('🏀 חטיפה!');
+                    showNotification('🏀 Steal!');
                 } else {
-                    showNotification('❌ החטיא!');
+                    showNotification('❌ Missed!');
                 }
             }
         }
@@ -816,7 +816,7 @@
                         player.hasBall = false;
                         opponent.hasBall = true;
                         ball.owner = 'opponent';
-                        showNotification('⚠️ היריב חטף!');
+                        showNotification('⚠️ Opponent stole the ball!');
                     }
                 }
             }
@@ -958,7 +958,7 @@
                 
                 if (scorer === 'player') {
                     game.playerScore += points;
-                    showNotification(`+${points} נקודות! 🎉`);
+                    showNotification(`+${points} points! 🎉`);
                 } else {
                     game.opponentScore += points;
                 }
@@ -1016,7 +1016,7 @@
                 ctx.fillStyle = '#fff';
                 ctx.font = 'bold 14px Arial';
                 ctx.textAlign = 'center';
-                ctx.fillText(`${points} נק'`, player.x, player.y - 30);
+                ctx.fillText(`${points} pts`, player.x, player.y - 30);
             }
         }
 
@@ -1105,13 +1105,13 @@
             if (won) {
                 game.wins++;
                 game.money += game.selectedOpponent.reward;
-                alert(`🎉 ניצחון! +${game.selectedOpponent.reward} מטבעות!\nתוצאה: ${game.playerScore}-${game.opponentScore}`);
+                alert(`🎉 You won! +${game.selectedOpponent.reward} coins!\nScore: ${game.playerScore}-${game.opponentScore}`);
                 
                 if (game.wins % 3 === 0) {
                     game.level++;
                 }
             } else {
-                alert(`😢 הפסדת...\nתוצאה: ${game.playerScore}-${game.opponentScore}\nנסה שוב!`);
+                alert(`😢 You lost...\nScore: ${game.playerScore}-${game.opponentScore}\nTry again!`);
             }
 
             updateDisplay();
